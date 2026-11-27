@@ -1,53 +1,272 @@
 
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ruta del Cibao</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(
+        ellipse at top,
+        #19365a,
+        #081426 65%,
+        #030914
+    );
+    color: #ffffff;
+    font-family: Arial, sans-serif;
+    padding: 20px;
+}
+
+.portal {
+    width: 100%;
+    max-width: 540px;
+    padding: 40px 25px;
+    background: #101e32;
+    border: 1px solid #997437;
+    border-radius: 24px;
+    text-align: center;
+    box-shadow: 0 20px 70px #0008;
+}
+
+.logo {
+    font-size: 65px;
+    margin-bottom: 15px;
+}
+
+h1 {
+    color: #f4c96b;
+    font-size: clamp(30px, 7vw, 45px);
+    margin: 10px 0;
+    letter-spacing: 2px;
+}
+
+.subtitle {
+    color: #9eb1cb;
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+.connection {
+    background: #081525;
+    border: 1px solid #30425d;
+    border-radius: 14px;
+    padding: 20px;
+    margin: 28px 0;
+}
+
+.dot {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #eab308;
+    margin-right: 8px;
+}
+
+.dot.ready {
+    background: #35d078;
+    box-shadow: 0 0 12px #35d078;
+}
+
+.dot.offline {
+    background: #ef4444;
+    box-shadow: 0 0 12px #ef4444;
+}
+
+#status {
+    font-weight: bold;
+    font-size: 17px;
+}
+
+#message {
+    color: #a8b8cd;
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+button {
+    width: 100%;
+    border-radius: 12px;
+    padding: 17px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+#enter {
+    background: linear-gradient(
+        135deg, #f9d77d, #b98734
+    );
+    color: #151b25;
+    border: none;
+    font-weight: bold;
+    font-size: 19px;
+}
+
+#enter:hover {
+    filter: brightness(1.12);
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: wait;
+}
+
+#refresh {
+    margin-top: 13px;
+    background: transparent;
+    color: #c4d1e4;
+    border: 1px solid #43536b;
+}
+
+#refresh:hover {
+    background: #243852;
+}
+
+.footer {
+    color: #788da9;
+    font-size: 12px;
+    line-height: 1.6;
+    margin-top: 25px;
+}
+
+</style>
+</head>
+
+<body>
+
+<main class="portal">
+
+    <div class="logo">🎲</div>
+
+    <h1>RUTA DEL CIBAO</h1>
+
+    <p class="subtitle">
+        Juega, compite y disfruta con tus amigos
+        desde cualquier parte del mundo.
+    </p>
+
+    <section class="connection" aria-live="polite">
+
+        <span id="dot" class="dot"></span>
+
+        <span id="status">
+            Comprobando conexión...
+        </span>
+
+        <p id="message">
+            Buscando el enlace actualizado del servidor.
+        </p>
+
+    </section>
+
+    <button id="enter" type="button">
+        ENTRAR AL JUEGO
+    </button>
+
+    <button id="refresh" type="button">
+        Actualizar conexión
+    </button>
+
+    <div class="footer">
+        RUTA DEL CIBAO · PORTAL OFICIAL<br>
+        Acceso permanente al servidor del juego.
+    </div>
+
+</main>
+
 <script>
-const API = "https://api.github.com/repos/ELGREDA2/rutadelcibao/contents/servidor.json";
+"use strict";
+
+const API =
+    "https://api.github.com/repos/ELGREDA2/rutadelcibao/contents/servidor.json";
+
+const dot = document.getElementById("dot");
+const status = document.getElementById("status");
+const message = document.getElementById("message");
+const enter = document.getElementById("enter");
+const refresh = document.getElementById("refresh");
 
 let checking = null;
 
-function updateStatus(state, text, message, url = "") {
-    const dot = document.getElementById("dot");
-    const enter = document.getElementById("enter");
-
+function updateStatus(state, title, description) {
     dot.className = "dot " + state;
-    document.getElementById("status").textContent = text;
-    document.getElementById("message").textContent = message;
-
-    if (url) {
-        enter.href = url;
-        enter.classList.remove("disabled");
-        enter.removeAttribute("aria-disabled");
-    } else {
-        enter.removeAttribute("href");
-        enter.classList.add("disabled");
-        enter.setAttribute("aria-disabled", "true");
-    }
+    status.textContent = title;
+    message.textContent = description;
 }
 
 function checkServer() {
+
     if (checking) return checking;
 
+    enter.disabled = true;
+    refresh.disabled = true;
+
+    updateStatus(
+        "",
+        "Comprobando conexión...",
+        "Buscando el enlace más reciente."
+    );
+
     checking = (async () => {
+
         const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 12000);
+
+        const timeout = setTimeout(
+            () => controller.abort(),
+            15000
+        );
 
         try {
+
             const response = await fetch(
                 API + "?ref=main&t=" + Date.now(),
                 {
                     cache: "no-store",
-                    signal: controller.signal
+                    signal: controller.signal,
+                    headers: {
+                        "Accept": "application/vnd.github+json"
+                    }
                 }
             );
 
+            if (
+                response.status === 403 ||
+                response.status === 429
+            ) {
+                throw new Error(
+                    "Límite temporal de consultas a GitHub."
+                );
+            }
+
             if (!response.ok) {
-                throw new Error("HTTP " + response.status);
+                throw new Error(
+                    "GitHub HTTP " + response.status
+                );
             }
 
             const file = await response.json();
-            const data = JSON.parse(atob(file.content.replace(/\s/g, "")));
+
+            const data = JSON.parse(
+                atob(file.content.replace(/\s/g, ""))
+            );
 
             if (data.online !== true || !data.url) {
-                throw new Error("Servidor no anunciado");
+                throw new Error(
+                    "El servidor no tiene un enlace publicado."
+                );
             }
 
             const url = new URL(data.url);
@@ -59,50 +278,71 @@ function checkServer() {
                 url.password ||
                 url.port
             ) {
-                throw new Error("Direccion invalida");
+                throw new Error(
+                    "El enlace publicado no es válido."
+                );
             }
 
             updateStatus(
                 "ready",
                 "Enlace disponible",
-                "Pulsa Entrar al juego para conectarte.",
-                url.origin
+                "Pulsa ENTRAR AL JUEGO para conectarte."
             );
 
             return url.origin;
 
         } catch (error) {
+
             updateStatus(
                 "offline",
-                "Conexion no disponible",
-                "Intenta actualizar la conexion."
+                "Conexión no disponible",
+                error.message + " Intenta nuevamente."
             );
 
             console.error(error);
+
             return null;
 
         } finally {
+
             clearTimeout(timeout);
+
         }
+
     })().finally(() => {
+
         checking = null;
+        enter.disabled = false;
+        refresh.disabled = false;
+
     });
 
     return checking;
 }
 
-document.getElementById("enter").addEventListener("click", async (event) => {
-    event.preventDefault();
+enter.addEventListener("click", async () => {
+
     const url = await checkServer();
 
     if (url) {
         window.location.assign(url);
     }
+
 });
 
-document.getElementById("refresh")
-    .addEventListener("click", checkServer);
+refresh.addEventListener("click", () => {
+    checkServer();
+});
 
 checkServer();
-setInterval(checkServer, 180000);
+
+setInterval(() => {
+    if (!document.hidden) {
+        checkServer();
+    }
+}, 300000);
+
 </script>
+
+</body>
+</html>
