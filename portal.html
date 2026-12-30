@@ -1,0 +1,30 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ruta del Cibao — Entrar</title>
+<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at top,#19365a,#030914 70%);color:#fff;font-family:Arial,sans-serif;padding:20px}.card{width:100%;max-width:520px;background:#101e32;border:1px solid #997437;border-radius:24px;padding:40px 25px;text-align:center;box-shadow:0 20px 70px #0008}h1{color:#f4c96b;letter-spacing:2px}.dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:#eab308;margin-right:8px}.ready{background:#35d078;box-shadow:0 0 12px #35d078}.off{background:#ef4444}button{width:100%;padding:17px;border:0;border-radius:12px;background:linear-gradient(135deg,#f9d77d,#b98734);font-size:19px;font-weight:bold;cursor:pointer}button:disabled{opacity:.5}#msg{color:#a8b8cd;line-height:1.5}</style></head>
+<body><div class="card"><div style="font-size:60px">🏁</div><h1>RUTA DEL CIBAO</h1><p id="msg">Buscando el servidor…</p><p><span id="dot" class="dot"></span><b id="status">Comprobando</b></p><button id="enter" disabled>ENTRAR AL JUEGO</button><p id="msg2">Este enlace es fijo. Si el túnel cambia, esta página encuentra el nuevo automáticamente.</p></div>
+<script>
+let target='';
+async function check(){
+ try{
+  const r=await fetch('servidor.json?t='+Date.now(),{cache:'no-store'});
+  const c=await r.json();
+  if(c.online&&/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(c.url)){
+   target=c.url;
+   document.getElementById('dot').className='dot ready';
+   document.getElementById('status').textContent='Servidor en línea';
+   document.getElementById('msg').textContent='Listo para correr.';
+   const b=document.getElementById('enter');b.disabled=false;
+   b.onclick=()=>location.href=target;
+   return;
+  }
+  throw 0;
+ }catch(e){
+  document.getElementById('dot').className='dot off';
+  document.getElementById('status').textContent='Servidor no disponible';
+  document.getElementById('msg').textContent='Esperando conexión… reviso otra vez en 10 segundos.';
+  document.getElementById('enter').disabled=true;
+ }
+ setTimeout(check,10000);
+}
+check();
+</script></body></html>
