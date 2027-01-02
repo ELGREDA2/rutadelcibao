@@ -190,8 +190,7 @@ button:disabled {
 <script>
 "use strict";
 
-const API =
-    "https://api.github.com/repos/ELGREDA2/rutadelcibao/contents/servidor.json";
+const SERVIDOR = "servidor.json";
 
 const dot = document.getElementById("dot");
 const status = document.getElementById("status");
@@ -232,36 +231,21 @@ function checkServer() {
         try {
 
             const response = await fetch(
-                API + "?ref=main&t=" + Date.now(),
+                SERVIDOR + "?t=" + Date.now(),
                 {
                     cache: "no-store",
-                    signal: controller.signal,
-                    headers: {
-                        "Accept": "application/vnd.github+json"
-                    }
+                    signal: controller.signal
                 }
             );
 
-            if (
-                response.status === 403 ||
-                response.status === 429
-            ) {
-                throw new Error(
-                    "Límite temporal de consultas a GitHub."
-                );
-            }
-
             if (!response.ok) {
                 throw new Error(
-                    "GitHub HTTP " + response.status
+                    "No se pudo leer el enlace (HTTP " +
+                    response.status + ")."
                 );
             }
 
-            const file = await response.json();
-
-            const data = JSON.parse(
-                atob(file.content.replace(/\s/g, ""))
-            );
+            const data = await response.json();
 
             if (data.online !== true || !data.url) {
                 throw new Error(
